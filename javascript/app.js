@@ -180,6 +180,10 @@ const horasDe = e => e.s === 'X' ? [HORAS_POR_DIA - e.h, e.h, 0]
   : e.s === 'O' ? [HORAS_POR_DIA, 0, 0]
   : e.s === 'R' || COMO_REMOTO.includes(e.s) ? [0, HORAS_POR_DIA, 0] : [0, 0, 0];
 const horasTxt = e => { const [o, r, a] = horasDe(e); return [AUSENCIAS.includes(e.s) ? `${HORAS_POR_DIA} h ${ESTADOS[e.s].label.toLowerCase()}` : '', a ? `${a} h ${ESTADOS[e.s].label.toLowerCase()}` : '', o ? `${o} h oficina` : '', r ? `${r} h remoto` : ''].filter(Boolean).join(' · '); };
+// Evento o voluntariado de menos de un día: dónde se trabaja el resto (O o R). La casilla va en dos colores
+const restoDe = e => CON_HORAS.includes(e.s) && e.a < HORAS_POR_DIA ? e.resto : '';
+const claseDos = e => restoDe(e) ? `dos resto-${restoDe(e)}` : '';
+const iconoDos = e => ESTADOS[e.s].icon + (restoDe(e) ? `<span class="e2">${ESTADOS[restoDe(e)].icon}</span>` : '');
 // Barra con el reparto de las horas del día (detalle de un día del equipo)
 function barraHoras(e){
   const [o, r, a] = horasDe(e);
@@ -274,9 +278,9 @@ function cellBtn(p, d, opts = {}){
   const locked = isLockedDay(d) && e.s === 'O';
   const pend = isPending(p.id, d);
   const label = e.s === 'N' ? (ce.ok ? 'Definir' : '—') : ESTADOS[e.s].label;
-  const icon = e.s === 'N' ? (ce.ok ? ic('plus') : '') : ESTADOS[e.s].icon;
-  const title = `${p.name} · ${DIAS_LARGO[d.getDay()]} ${d.getDate()}: ${ESTADOS[e.s].label}${e.note ? ' — ' + e.note : ''}${locked ? ' · ' + MENSAJE_BLOQUEO : ''}`;
-  return `<button class="cell ${e.s} ${locked ? 'locked' : ''} ${pend ? 'pending' : ''} ${ce.ok ? '' : 'ro'}" data-pid="${p.id}" data-date="${ymd(d)}" title="${esc(title)}" aria-label="${esc(title)}">
+  const icon = e.s === 'N' ? (ce.ok ? ic('plus') : '') : iconoDos(e);
+  const title = `${p.name} · ${DIAS_LARGO[d.getDay()]} ${d.getDate()}: ${ESTADOS[e.s].label}${restoDe(e) ? ` (${horasTxt(e)})` : ''}${e.note ? ' — ' + e.note : ''}${locked ? ' · ' + MENSAJE_BLOQUEO : ''}`;
+  return `<button class="cell ${e.s} ${claseDos(e)} ${locked ? 'locked' : ''} ${pend ? 'pending' : ''} ${ce.ok ? '' : 'ro'}" data-pid="${p.id}" data-date="${ymd(d)}" title="${esc(title)}" aria-label="${esc(title)}">
     ${pend ? '<span class="dot"></span>' : ''}${locked ? `<span class="lock">${ic('lock')}</span>` : ''}
     ${opts.mini ? `<span class="n">${d.getDate()}</span>` : ''}
     ${icon ? `<span class="e">${icon}</span>` : ''}<span class="t">${label}</span>
@@ -490,7 +494,7 @@ function renderMine(){
     const ce = canEdit(p.id, d);
     const locked = isLockedDay(d) && e.s === 'O';
     const right = e.s === 'N' ? (ce.ok ? `${ic('plus')} Definir` : '—') : statusText(e) + (locked ? ' ' + ic('lock', 'sm') : '');
-    return `<li><button class="day-row ${e.s} ${locked ? 'locked' : ''} ${isPending(p.id, d) ? 'pending' : ''} ${sameDay(d, t) ? 'is-today' : ''} ${ce.ok ? '' : 'ro'}" data-pid="${p.id}" data-date="${ymd(d)}">
+    return `<li><button class="day-row ${e.s} ${claseDos(e)} ${locked ? 'locked' : ''} ${isPending(p.id, d) ? 'pending' : ''} ${sameDay(d, t) ? 'is-today' : ''} ${ce.ok ? '' : 'ro'}" data-pid="${p.id}" data-date="${ymd(d)}">
       <span><span class="d">${DIAS_CORTO[d.getDay()]} ${d.getDate()}</span>${horasTxt(e) ? `<small>${horasTxt(e)}</small>` : ''}${e.note ? `<small>${ic('note')} ${esc(e.note)}</small>` : ''}</span>
       <span>${right}</span>
     </button></li>`;

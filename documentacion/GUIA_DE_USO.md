@@ -43,7 +43,7 @@ Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo
 
 **Día variado:** si un día trabajas unas horas en la oficina y otras en remoto, elige **Variado** y usa **+** y **−** para repartir las 8 horas. Las horas se ven en **Mi calendario**; en **Equipo** aparece el color de Variado y, al tocar el día, sus horas. Ese día cuenta como oficina en los resúmenes del equipo.
 
-**Evento y Voluntariado:** pon cuántas horas fueron con **+** y **−**. Si no fue el día completo, elige si el resto lo trabajas en **Oficina** o en **Remoto** (las horas remotas cuentan para las 16 de la semana). Las horas de evento y voluntariado cuentan como **presenciales**.
+**Evento y Voluntariado:** pon cuántas horas fueron con **+** y **−**. Si no fue el día completo, elige si el resto lo trabajas en **Oficina** o en **Remoto** (las horas remotas cuentan para las 16 de la semana). Las horas de evento y voluntariado cuentan como **presenciales**. Si no fue el día completo, la casilla se ve en dos colores: el del evento o voluntariado y el de oficina o remoto.
 
 **Feriado, Vacaciones e Incapacidad:** cada día son 8 horas que se restan de las 40 de la semana (con un día así, la semana es de 32 horas). No cuentan como presencial ni como remoto. El límite de 16 horas remotas no cambia.
 
