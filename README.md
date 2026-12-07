@@ -15,6 +15,7 @@ Aplicación web para planificar los días de **oficina** y **trabajo remoto** de
 | **Equipo** | Vista **Semana** (personas × días) y vista **Mes** (resumen diario con detalle al tocar un día). |
 | **Edición** | Estados: 🏠 Remoto, 🏢 Oficina, 🌓 Variado (horas en oficina y en remoto el mismo día), 🌴 Vacaciones, 🩺 Incapacidad, 🎉 Evento, 🕒 Permiso, 🤝 Voluntariado, con nota opcional. Los cambios se preparan y se **suben** juntos. |
 | **Reglas** | Martes presencial obligatorio · máximo 2 días remotos por semana (16 horas) · solo se edita desde la semana actual en adelante. |
+| **Reporte** | Horas en oficina y en remoto por semana, mes o fechas, en PDF o Excel. Lo ven administradores y roles de Gerente en adelante. |
 | **Calendario corporativo** | Feriados de Panamá, quincenas y año fiscal (octubre–septiembre), de 2026 a 2030. |
 | **Actualizaciones** | Historial en vivo de quién cambió qué y cuándo. |
 | **Perfil** | Cada persona edita su nombre, usuario, avatar (color o animalito) y contraseña. |
@@ -50,7 +51,8 @@ calendario-equipo/
 ├── javascript/                # JavaScript: lógica
 │   ├── config.js              # ⚙️ Conexión a Supabase y reglas del equipo
 │   ├── data.js                # Feriados y quincenas (2026–2030)
-│   └── app.js                 # Lógica de la aplicación
+│   ├── app.js                 # Lógica de la aplicación
+│   └── reporte.js             # Reporte de horas en PDF y Excel
 ├── sql/                       # SQL: base de datos
 │   ├── schema.sql             # Esquema completo para instalar desde cero
 │   └── migraciones/           # Historial de cambios aplicados a la base

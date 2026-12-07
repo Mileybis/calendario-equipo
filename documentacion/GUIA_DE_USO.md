@@ -84,6 +84,16 @@ También puedes cambiar entre **modo claro y oscuro** con 🌙 / ☀️.
 - Poner más de 2 días remotos a cualquier persona en semanas especiales. El martes sigue siendo presencial.
 - **🗑️ Quitar** a alguien del equipo (borra su cuenta y sus días).
 
+## Reporte de horas
+
+Lo ven quienes administran y los roles de **Gerente** en adelante.
+
+1. Toca el botón de descarga, al lado de **Editar**.
+2. Elige **Semana**, **Mes** o **Fechas** (hasta un año).
+3. Elige **PDF** (para presentar) o **Excel** (para analizar) y toca **Descargar**.
+
+El reporte sale de lo marcado en el calendario: los días futuros son lo planificado. Las notas no se incluyen.
+
 ## Correos de actualizaciones
 
 En **Mi perfil** activa **Recibir correos de actualizaciones** para recibir un **resumen** de los cambios de cada persona: el correo sale unos 3 minutos después de que esa persona termina de subir cambios, aunque haya subido varias veces. No recibes correo de tus propios cambios. Puedes apagarlo cuando quieras en el mismo lugar.

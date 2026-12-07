@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- ?v= es la versión: cambiarla al publicar para que los navegadores descarguen lo nuevo -->
-<link rel="stylesheet" href="css/styles.css?v=20261207a">
+<link rel="stylesheet" href="css/styles.css?v=20261207b">
 </head>
 <body>
 <div class="app">
@@ -59,6 +59,7 @@
       </div>
       <div class="actions">
         <button class="btn" id="editBtn" data-ico="pencil">Editar</button>
+        <button class="icon-btn" id="reportBtn" data-ico="download" title="Descargar reporte" aria-label="Descargar reporte" hidden></button>
       </div>
     </div>
     <div class="legend">
@@ -97,6 +98,14 @@
     <button type="button" class="btn danger" id="logoutBtn">Cerrar sesión</button>
     <span style="flex:1"></span>
     <button type="button" class="btn" id="profileClose">Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="reportDlg">
+  <div class="modal-body" id="reportBody"></div>
+  <div class="modal-foot">
+    <button type="button" class="btn" id="repCancel">Cancelar</button>
+    <button type="button" class="btn primary" id="repGo" data-ico="download">Descargar</button>
   </div>
 </dialog>
 
@@ -186,9 +195,10 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="javascript/config.js?v=20261207a"></script>
-<script src="javascript/iconos.js?v=20261207a"></script>
-<script src="javascript/data.js?v=20261207a"></script>
-<script src="javascript/app.js?v=20261207a"></script>
+<script src="javascript/config.js?v=20261207b"></script>
+<script src="javascript/iconos.js?v=20261207b"></script>
+<script src="javascript/data.js?v=20261207b"></script>
+<script src="javascript/app.js?v=20261207b"></script>
+<script src="javascript/reporte.js?v=20261207b"></script>
 </body>
 </html>
