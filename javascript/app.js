@@ -6,7 +6,7 @@
 const ESTADOS = {
   R: { icon: ic('home'), label: 'Remoto' },
   O: { icon: ic('building'), label: 'Oficina' },
-  X: { icon: ic('circle-half'), label: 'Variado' },
+  X: { icon: ic('circle-half'), label: 'Oficina y remoto' },
   V: { icon: ic('beach'), label: 'Vacaciones' },
   I: { icon: ic('stethoscope'), label: 'Incapacidad' },
   E: { icon: ic('calendar-star'), label: 'Evento' },
@@ -16,14 +16,15 @@ const ESTADOS = {
   F: { icon: '', label: 'Feriado' }
 };
 const EDITABLES = ['R', 'O', 'X', 'V', 'I', 'E', 'P', 'VL'];
-// Permiso (P) ya no se ofrece: se marca el día normal y se escribe en la nota. Los guardados se siguen viendo.
-const OPCIONES = EDITABLES.filter(k => k !== 'P');
+// Oficina y remoto (X) no es un botón: sale al repartir las horas en Remoto u Oficina.
+// Permiso (P) ya no se ofrece: va en la nota. Los guardados se siguen viendo.
+const OPCIONES = EDITABLES.filter(k => !['X', 'P'].includes(k));
 // Días en que la persona no trabaja
 const AUSENCIAS = ['V', 'I'];
 // Días que en los resúmenes cuentan como oficina (se trabaja fuera de casa)
 // o como remoto (permiso: se puede seguir trabajando desde casa).
-// No gastan el remoto de la semana (de Variado solo cuentan sus horas remotas).
-// Variado (X) es un día con horas en oficina y horas en remoto: ese día sí va a la oficina.
+// No gastan el remoto de la semana (de un día con oficina y remoto solo cuentan sus horas remotas).
+// Un día con oficina y remoto (X) reparte sus 8 horas: ese día sí va a la oficina.
 const COMO_OFICINA = ['X', 'E', 'VL'];
 const COMO_REMOTO = ['P'];
 // Días con horas propias: el resto de las 8 horas es oficina o remoto
@@ -180,10 +181,10 @@ const horasDe = e => e.s === 'X' ? [HORAS_POR_DIA - e.h, e.h, 0]
   : e.s === 'O' ? [HORAS_POR_DIA, 0, 0]
   : e.s === 'R' || COMO_REMOTO.includes(e.s) ? [0, HORAS_POR_DIA, 0] : [0, 0, 0];
 const horasTxt = e => { const [o, r, a] = horasDe(e); return [AUSENCIAS.includes(e.s) ? `${HORAS_POR_DIA} h ${ESTADOS[e.s].label.toLowerCase()}` : '', a ? `${a} h ${ESTADOS[e.s].label.toLowerCase()}` : '', o ? `${o} h oficina` : '', r ? `${r} h remoto` : ''].filter(Boolean).join(' · '); };
-// Evento o voluntariado de menos de un día: dónde se trabaja el resto (O o R). La casilla va en dos colores
-const restoDe = e => CON_HORAS.includes(e.s) && e.a < HORAS_POR_DIA ? e.resto : '';
+// Día con dos partes: dónde se trabaja la segunda (O o R). La casilla va en dos colores
+const restoDe = e => e.s === 'X' ? 'R' : CON_HORAS.includes(e.s) && e.a < HORAS_POR_DIA ? e.resto : '';
 const claseDos = e => restoDe(e) ? `dos resto-${restoDe(e)}` : '';
-const iconoDos = e => ESTADOS[e.s].icon + (restoDe(e) ? `<span class="e2">${ESTADOS[restoDe(e)].icon}</span>` : '');
+const iconoDos = e => ESTADOS[e.s === 'X' ? 'O' : e.s].icon + (restoDe(e) ? `<span class="e2">${ESTADOS[restoDe(e)].icon}</span>` : '');
 // Barra con el reparto de las horas del día (detalle de un día del equipo)
 function barraHoras(e){
   const [o, r, a] = horasDe(e);
@@ -236,7 +237,7 @@ function weekCheck(pid, mon, override){
   });
   // Ni los feriados ni las ausencias reducen los días remotos: siempre se permiten
   // REMOTO_POR_SEMANA (una semana de 4 días laborables también tiene 2 remotos).
-  // Se mide en horas: 2 días = 16 horas, en días completos o repartidas en días variados.
+  // Se mide en horas: 2 días = 16 horas, en días completos o repartidas por horas.
   // Los roles sinLimite (Gerente y superiores) pueden usar todos los días laborables.
   // Quien administra tampoco tiene límite, para las semanas especiales de cualquier persona.
   const work = 5 - c.F;
@@ -443,7 +444,7 @@ function renderTeamMonth(){
     if (h) return `<button type="button" class="${cls}" data-mday="${ymd(d)}" title="${esc('Feriado: ' + h)}"><span class="md">${d.getDate()}</span><span class="mh">Feriado</span></button>`;
     const c = countsFor(d), aus = ausentes(c), ofi = enOficina(c), rem = enRemoto(c);
     const pills = [
-      ofi ? `<i class="O" title="En oficina (incluye variado, evento y voluntariado)">${ic('building')} ${ofi}</i>` : '',
+      ofi ? `<i class="O" title="En oficina (incluye días con oficina y remoto, evento y voluntariado)">${ic('building')} ${ofi}</i>` : '',
       rem ? `<i class="R" title="Remoto (incluye permiso)">${ic('home')} ${rem}</i>` : '',
       aus ? `<i class="V" title="Ausentes: vacaciones o incapacidad">${ic('door-exit')} ${aus}</i>` : ''
     ].join('');
@@ -725,29 +726,27 @@ const editorDlg = document.getElementById('dayEditor');
 let editing = null;
 function openEditor(pid, dateStr){
   const d = parseYmd(dateStr), p = personById(pid), e = entry(pid, d);
-  editing = { pid, date: dateStr, s: e.s === 'N' ? null : e.s, note: e.note, h: e.h || HORAS_POR_DIA / 2, a: e.a || HORAS_POR_DIA, resto: e.resto || 'O' };
+  editing = { pid, date: dateStr, s: e.s === 'N' ? null : e.s, note: e.note, h: horasLimite(e), a: e.a || HORAS_POR_DIA, resto: e.resto || 'O' };
   const locked = d.getDay() === DIA_OBLIGATORIO;
   // Horas remotas que quedan para este día, sin contar lo que ya tiene marcado
   const wk = weekCheck(pid, mondayOf(d), { date: dateStr, s: 'O' });
   const libres = Math.max(0, wk.maxH - wk.hR);
-  const remoteOk = libres >= HORAS_POR_DIA;
-  const maxRem = Math.min(HORAS_POR_DIA - 1, libres);
-  const off = { R: locked || !remoteOk, X: locked || maxRem < 1 };
+  const off = { R: locked || libres < 1 };
   document.getElementById('dayEditorBody').innerHTML = `
     <div class="modal-body">
       <div class="prof-head">${avatar(p)}<div><h3>${esc(p.name)}</h3><p class="hint" style="margin:0">${cap(DIAS_LARGO[d.getDay()])} ${d.getDate()} de ${MESES[d.getMonth()]}</p></div></div>
       <div class="opts" role="group" aria-label="Estado del día" style="margin-top:14px">
         ${OPCIONES.map(k => `<button type="button" class="opt ${k}" data-s="${k}" aria-pressed="${editing.s === k}" ${off[k] ? 'disabled' : ''}><span class="e">${ESTADOS[k].icon}</span>${ESTADOS[k].label}</button>`).join('')}
       </div>
-      <div class="hrs" id="hrs" role="group" aria-label="Horas del día" hidden>
-        ${[['O', 'building', 'Oficina'], ['R', 'home', 'Remoto']].map(([k, i, t]) => `<div class="hr ${k}"><span>${ic(i)} ${t}</span><span class="hc"><button type="button" data-h="${k === 'R' ? -1 : 1}" aria-label="Menos horas en ${t.toLowerCase()}">−</button><b id="h${k}" aria-live="polite"></b><button type="button" data-h="${k === 'R' ? 1 : -1}" aria-label="Más horas en ${t.toLowerCase()}">+</button></span></div>`).join('')}
+      <div class="hrs" id="rep" role="group" aria-label="Horas en remoto y en oficina" hidden>
+        ${['R', 'O'].map(k => `<div class="hr ${k}"><span>${statusText({ s: k })}</span><span class="hc"><button type="button" data-k="${k}" data-h="-1" aria-label="Menos horas en ${ESTADOS[k].label.toLowerCase()}">−</button><b id="h${k}" aria-live="polite"></b><button type="button" data-k="${k}" data-h="1" aria-label="Más horas en ${ESTADOS[k].label.toLowerCase()}">+</button></span></div>`).join('')}
       </div>
       <div class="hrs" id="act" role="group" aria-label="Horas de la actividad" hidden>
         <div class="hr" id="actFila"><span id="actNom"></span><span class="hc"><button type="button" data-a="-1" aria-label="Menos horas">−</button><b id="actH" aria-live="polite"></b><button type="button" data-a="1" aria-label="Más horas">+</button></span></div>
         <div class="resto" id="actResto"><span id="actTxt"></span><div class="seg"><button type="button" data-resto="O">${ic('building')} Oficina</button><button type="button" data-resto="R">${ic('home')} Remoto</button></div></div>
       </div>
-      ${locked ? `<div class="lock-note">${ic('lock')} ${MENSAJE_BLOQUEO}. Puedes marcar cualquier opción menos remoto o variado.</div>`
-        : !remoteOk ? `<div class="lock-note">${ic('home')} ${maxRem < 1 ? `Esta semana ya usaste tus ${wk.maxH} horas remotas. Para usar este día, primero pasa otro día a oficina.` : `Te quedan ${libres} h remotas esta semana: puedes usarlas en un día variado.`}</div>` : ''}
+      ${locked ? `<div class="lock-note">${ic('lock')} ${MENSAJE_BLOQUEO}. Puedes marcar cualquier opción menos remoto.</div>`
+        : libres < HORAS_POR_DIA ? `<div class="lock-note">${ic('home')} ${libres < 1 ? `Esta semana ya usaste tus ${wk.maxH} horas remotas. Para usar este día, primero pasa otro día a oficina.` : `Te ${libres === 1 ? 'queda 1 h remota' : `quedan ${libres} h remotas`} esta semana. El resto del día va en oficina.`}</div>` : ''}
       <div class="field">
         <label for="noteInput">Nota (opcional)</label>
         <input id="noteInput" type="text" maxlength="80" placeholder="Ej. trámite personal por la mañana" value="${esc(e.s === 'N' ? '' : e.note)}">
@@ -759,7 +758,6 @@ function openEditor(pid, dateStr){
       <button type="button" class="btn primary" id="edApply" ${editing.s ? '' : 'disabled'}>Aplicar</button>
     </div>`;
   const body = document.getElementById('dayEditorBody');
-  // Variado: + y − reparten las horas del día entre oficina y remoto
   // Evento y voluntariado: cuántas horas fueron y dónde se trabaja el resto
   const pintarActividad = () => {
     const s = editing.s, si = CON_HORAS.includes(s);
@@ -775,21 +773,26 @@ function openEditor(pid, dateStr){
     body.querySelector('#actTxt').innerHTML = quedan === 1 ? 'La otra <b>1 h</b> en' : `Las otras <b>${quedan} h</b> en`;
     body.querySelectorAll('[data-resto]').forEach(b => { const on = b.dataset.resto === editing.resto; b.setAttribute('aria-selected', on); b.setAttribute('aria-pressed', on); b.disabled = b.dataset.resto === 'R' && !remotoOk; });
   };
+  // Remoto y Oficina: las 8 horas se reparten entre los dos. Con horas en ambos, el día es X
+  const repartir = h => { editing.h = h; editing.s = h >= HORAS_POR_DIA ? 'R' : h > 0 ? 'X' : 'O'; };
   const pintarHoras = () => {
     pintarActividad();
-    body.querySelector('#hrs').hidden = editing.s !== 'X';
-    if (editing.s !== 'X') return;
-    editing.h = Math.max(1, Math.min(maxRem, editing.h));
-    body.querySelector('#hO').textContent = `${HORAS_POR_DIA - editing.h} h`;
-    body.querySelector('#hR').textContent = `${editing.h} h`;
+    const si = ['R', 'O', 'X'].includes(editing.s), h = editing.h;
+    body.querySelector('#rep').hidden = !si || locked || (libres < 1 && !h);
+    body.querySelector('#hR').textContent = `${h} h`;
+    body.querySelector('#hO').textContent = `${HORAS_POR_DIA - h} h`;
+    body.querySelectorAll('[data-h]').forEach(b => { const sube = (b.dataset.k === 'R') === (b.dataset.h === '1'); b.disabled = sube ? h >= Math.min(HORAS_POR_DIA, libres) : h <= 0; });
+    body.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === editing.s || (editing.s === 'X' && ['R', 'O'].includes(b.dataset.s))));
   };
-  body.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { editing.h += Number(b.dataset.h); pintarHoras(); });
+  body.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { repartir(editing.h + (b.dataset.k === 'R' ? 1 : -1) * Number(b.dataset.h)); pintarHoras(); });
   body.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { editing.a += Number(b.dataset.a); pintarActividad(); });
   body.querySelectorAll('[data-resto]').forEach(b => b.onclick = () => { editing.resto = b.dataset.resto; pintarActividad(); });
   pintarHoras();
   body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-    editing.s = b.dataset.s; pintarHoras();
-    body.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (b.dataset.s === 'R') repartir(Math.min(HORAS_POR_DIA, libres));
+    else if (b.dataset.s === 'O') repartir(0);
+    else editing.s = b.dataset.s;
+    pintarHoras();
     body.querySelector('#edApply').disabled = false;
   });
   const input = body.querySelector('#noteInput');

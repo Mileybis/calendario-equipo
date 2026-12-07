@@ -240,7 +240,7 @@ async function reportePDF(r){
       colores.forEach((k, a) => { doc.setFillColor(k); doc.rect(lx + a * 4 / colores.length, y - 2.8, 4 / colores.length, 3.4, 'F'); });
       txt(t, lx + 5.5, y, 8, '#687383'); lx += 5.5 + doc.getTextWidth(t) + 6;
     };
-    ley([AZUL[0]], 'Oficina'); ley([VERDE[0]], 'Remoto'); ley([AZUL[0], VERDE[0]], 'Variado'); ley([MORADO[0]], 'Evento o voluntariado'); ley([AMBAR[0]], 'Ausencia'); ley(['#F0F2F4'], 'Feriado');
+    ley([AZUL[0]], 'Oficina'); ley([VERDE[0]], 'Remoto'); ley([AZUL[0], VERDE[0]], 'Oficina y remoto'); ley([MORADO[0]], 'Evento o voluntariado'); ley([AMBAR[0]], 'Ausencia'); ley(['#F0F2F4'], 'Feriado');
     const usados = new Set(r.personas.flatMap(x => m.idx.map(i => x.celdas[i].s)));
     const siglas = largo ? [] : ['V', 'I', 'E', 'P', 'VL'].filter(k => usados.has(k)).map(k => `${k} = ${ESTADOS[k].label}`);
     if (siglas.length) txt(siglas.join('    '), xF, y, 8, '#687383', false, 'right');
@@ -319,7 +319,7 @@ async function reporteExcel(r){
     pon(reg.getCell(j + 2, i + 1), v, { borde: true, bg, color: fg, fmt: i === 0 ? 'dd/mm/yyyy' : undefined, al: { horizontal: [2, 3].includes(i) ? 'left' : 'center' } });
   }));
   reg.autoFilter = { from: 'A1', to: { row: filas.length + 1, column: 10 } };
-  [13, 13, 26, 18, 16, 15, 15, 20, 15, 12].forEach((w, i) => { reg.getColumn(i + 1).width = w; });
+  [13, 13, 26, 18, 18, 15, 15, 20, 15, 12].forEach((w, i) => { reg.getColumn(i + 1).width = w; });
   reg.getRow(1).height = 24;
 
   // Resumen

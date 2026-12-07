@@ -14,7 +14,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const ESPERA_MIN = 3;    // minutos sin cambios antes de enviar el resumen
 const APP_URL = 'https://mileybis.github.io/calendario-equipo/';
 const ESTADOS: Record<string, string> = {
-  R: 'Remoto', O: 'Oficina', X: 'Variado', V: 'Vacaciones', I: 'Incapacidad',
+  R: 'Remoto', O: 'Oficina', X: 'Oficina y remoto', V: 'Vacaciones', I: 'Incapacidad',
   E: 'Evento', P: 'Permiso', VL: 'Voluntariado', N: 'Sin definir'
 };
 const COLORES: Record<string, string> = {

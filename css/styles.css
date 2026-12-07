@@ -13,7 +13,6 @@
   --E-bg:#EFE8FA; --E-ink:#5E3E96;
   --P-bg:#E0F1F4; --P-ink:#1F6573;
   --VL-bg:#FDE7DC; --VL-ink:#A2461E;
-  --X-bg:#F8E4F1; --X-ink:#8A3D6B;
   --lock-bg:#ECEEF1; --lock-ink:#566070; --hatch:rgba(86,96,112,.07);
   --accent:#3A4A96; --btn:#1D2733; --btn-ink:#FFFFFF; --pending:#D08A1F; --me:#F4F6FE;
   --shadow:0 1px 2px rgba(29,39,51,.05),0 6px 20px rgba(29,39,51,.05);
@@ -31,7 +30,7 @@
     --I-bg:#3A2226; --I-ink:#F0A9B4; --I-line:#553037;
     --E-bg:#2C2440; --E-ink:#CDB8F2;
     --P-bg:#18323A; --P-ink:#93D3E0;
-    --VL-bg:#3C2519; --VL-ink:#F2AE8A; --X-bg:#3B2233; --X-ink:#EFB3D6;
+    --VL-bg:#3C2519; --VL-ink:#F2AE8A;
     --lock-bg:#262C33; --lock-ink:#A8B1BC; --hatch:rgba(255,255,255,.04);
     --accent:#B3BFF2; --btn:#E7EBEF; --btn-ink:#14181D; --pending:#F0B44E; --me:#20263A;
     --shadow:none;
@@ -46,7 +45,7 @@
   --I-bg:#3A2226; --I-ink:#F0A9B4; --I-line:#553037;
   --E-bg:#2C2440; --E-ink:#CDB8F2;
   --P-bg:#18323A; --P-ink:#93D3E0;
-  --VL-bg:#3C2519; --VL-ink:#F2AE8A; --X-bg:#3B2233; --X-ink:#EFB3D6;
+  --VL-bg:#3C2519; --VL-ink:#F2AE8A;
   --lock-bg:#262C33; --lock-ink:#A8B1BC; --hatch:rgba(255,255,255,.04);
   --accent:#B3BFF2; --btn:#E7EBEF; --btn-ink:#14181D; --pending:#F0B44E; --me:#20263A;
   --shadow:none;
@@ -355,28 +354,28 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .mbar .E,.meter .E,.mlegend .E{background:var(--E-ink);opacity:.55}
 .mbar .P,.meter .P,.mlegend .P{background:var(--P-ink);opacity:.55}
 .mbar .VL,.meter .VL,.mlegend .VL{background:var(--VL-ink);opacity:.55}
-/* Evento o voluntariado de menos de un día: mitad de su color y mitad de oficina o remoto */
+/* Días con dos partes: mitad de un color y mitad del otro */
 .dos{--m2:var(--O-bg);--i2:var(--O-ink)} .dos.resto-R{--m2:var(--R-bg);--i2:var(--R-ink)}
-.dos.E{--m1:var(--E-bg)} .dos.VL{--m1:var(--VL-bg)}
+.dos.E{--m1:var(--E-bg)} .dos.VL{--m1:var(--VL-bg)} .dos.X{--m1:var(--O-bg)}
 .cell.dos,.day-row.dos{background:linear-gradient(90deg,var(--m1) calc(50% - 1px),var(--surface) calc(50% - 1px) calc(50% + 1px),var(--m2) calc(50% + 1px));background-origin:border-box}
 .cell.dos .e{display:flex;gap:12px} .cell .e2{color:var(--i2);line-height:1}
 .mini .cell.dos .e{font-size:.9rem;gap:5px}
 .day-row.dos>span:last-child{white-space:nowrap}
 @media (max-width:370px){.team-week .cell .e2{display:none}}
 
-/* ---------- Variado: horas en oficina y en remoto el mismo día ---------- */
-.chip.X,.cell.X,.day-row.X,.opt[aria-pressed="true"].X,.opt.X .e{background:var(--X-bg);color:var(--X-ink)}
-.opt[aria-pressed="true"].X{border-color:var(--X-ink)}
-.mbar .X,.meter .X,.mlegend .X{background:var(--X-ink);opacity:.55}
+/* ---------- Oficina y remoto el mismo día ---------- */
+.chip.X{background:linear-gradient(90deg,var(--O-bg) 50%,var(--R-bg) 50%);color:var(--O-ink)}
+.cell.X,.day-row.X{color:var(--O-ink)} .day-row.X>span:last-child{color:var(--R-ink)}
+.mbar .X,.meter .X,.mlegend .X{background:linear-gradient(90deg,var(--O-ink) 50%,var(--R-ink) 50%);opacity:.6}
 .hrs{display:grid;gap:8px;margin-top:12px}
 .hrs[hidden]{display:none}
 .hr{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;border-radius:14px;font-weight:700}
-.hr.O{background:var(--O-bg);color:var(--O-ink)} .hr.R{background:var(--R-bg);color:var(--R-ink)}
 .hc{display:flex;align-items:center;gap:6px}
 .hc b{min-width:38px;text-align:center}
 .hc button{width:38px;height:38px;border-radius:11px;border:0;background:var(--surface);color:inherit;font-size:1.2rem;font-weight:700}
-.opt:disabled{opacity:.45}
+.opt:disabled,.hc button:disabled{opacity:.45}
 
+.hr.R{background:var(--R-bg);color:var(--R-ink)} .hr.O{background:var(--O-bg);color:var(--O-ink)}
 .hr.E{background:var(--E-bg);color:var(--E-ink)} .hr.VL{background:var(--VL-bg);color:var(--VL-ink)}
 .resto{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem}
 .resto .seg{margin:0;flex:1;max-width:240px}
