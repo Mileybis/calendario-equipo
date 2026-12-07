@@ -356,11 +356,9 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .mbar .P,.meter .P,.mlegend .P{background:var(--P-ink);opacity:.55}
 .mbar .VL,.meter .VL,.mlegend .VL{background:var(--VL-ink);opacity:.55}
 /* Evento o voluntariado de menos de un día: mitad de su color y mitad de oficina o remoto */
-.dos{--m2:color-mix(in srgb,var(--O-ink) 24%,var(--O-bg));--i2:var(--O-ink)}
-.dos.resto-R{--m2:color-mix(in srgb,var(--R-ink) 24%,var(--R-bg));--i2:var(--R-ink)}
-.dos.E{--m1:color-mix(in srgb,var(--E-ink) 24%,var(--E-bg))} .dos.VL{--m1:color-mix(in srgb,var(--VL-ink) 24%,var(--VL-bg))}
-.cell.dos,.day-row.dos{background:linear-gradient(90deg,var(--m1) 50%,var(--m2) 50%);background-origin:border-box}
-.cell.dos .t,.cell.dos .note,.day-row.dos{color:var(--ink)}
+.dos{--m2:var(--O-bg);--i2:var(--O-ink)} .dos.resto-R{--m2:var(--R-bg);--i2:var(--R-ink)}
+.dos.E{--m1:var(--E-bg)} .dos.VL{--m1:var(--VL-bg)}
+.cell.dos,.day-row.dos{background:linear-gradient(90deg,var(--m1) calc(50% - 1px),var(--surface) calc(50% - 1px) calc(50% + 1px),var(--m2) calc(50% + 1px));background-origin:border-box}
 .cell.dos .e{display:flex;gap:12px} .cell .e2{color:var(--i2);line-height:1}
 .mini .cell.dos .e{font-size:.9rem;gap:5px}
 .day-row.dos>span:last-child{white-space:nowrap}
