@@ -37,11 +37,13 @@ create table if not exists public.schedule (
   person_id   text not null references public.people(id) on delete cascade,
   day         date not null,
   status      text not null constraint schedule_status_check
-              check (status in ('R','O','V','I','E','P','VL')),  -- Remoto, Oficina, Vacaciones, Incapacidad, Evento, Permiso, Voluntariado
+              check (status in ('R','O','X','V','I','E','P','VL')),  -- Remoto, Oficina, Variado, Vacaciones, Incapacidad, Evento, Permiso, Voluntariado
+  horas_remoto smallint,  -- solo en Variado (X): horas en remoto, de 1 a 7; el resto de las 8 es oficina
   note        text not null default '' check (char_length(note) <= 80),
   updated_by  text references public.people(id) on delete set null,
   updated_at  timestamptz not null default now(),
-  primary key (person_id, day)
+  primary key (person_id, day),
+  constraint schedule_horas_check check (status <> 'X' or coalesce(horas_remoto, 0) between 1 and 7)
 );
 
 -- Historial de cambios subidos (panel de actualizaciones)

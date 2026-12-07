@@ -13,6 +13,7 @@
   --E-bg:#EFE8FA; --E-ink:#5E3E96;
   --P-bg:#E0F1F4; --P-ink:#1F6573;
   --VL-bg:#FDE7DC; --VL-ink:#A2461E;
+  --X-bg:#F8E4F1; --X-ink:#8A3D6B;
   --lock-bg:#ECEEF1; --lock-ink:#566070; --hatch:rgba(86,96,112,.07);
   --accent:#3A4A96; --btn:#1D2733; --btn-ink:#FFFFFF; --pending:#D08A1F; --me:#F4F6FE;
   --shadow:0 1px 2px rgba(29,39,51,.05),0 6px 20px rgba(29,39,51,.05);
@@ -30,7 +31,7 @@
     --I-bg:#3A2226; --I-ink:#F0A9B4; --I-line:#553037;
     --E-bg:#2C2440; --E-ink:#CDB8F2;
     --P-bg:#18323A; --P-ink:#93D3E0;
-    --VL-bg:#3C2519; --VL-ink:#F2AE8A;
+    --VL-bg:#3C2519; --VL-ink:#F2AE8A; --X-bg:#3B2233; --X-ink:#EFB3D6;
     --lock-bg:#262C33; --lock-ink:#A8B1BC; --hatch:rgba(255,255,255,.04);
     --accent:#B3BFF2; --btn:#E7EBEF; --btn-ink:#14181D; --pending:#F0B44E; --me:#20263A;
     --shadow:none;
@@ -45,7 +46,7 @@
   --I-bg:#3A2226; --I-ink:#F0A9B4; --I-line:#553037;
   --E-bg:#2C2440; --E-ink:#CDB8F2;
   --P-bg:#18323A; --P-ink:#93D3E0;
-  --VL-bg:#3C2519; --VL-ink:#F2AE8A;
+  --VL-bg:#3C2519; --VL-ink:#F2AE8A; --X-bg:#3B2233; --X-ink:#EFB3D6;
   --lock-bg:#262C33; --lock-ink:#A8B1BC; --hatch:rgba(255,255,255,.04);
   --accent:#B3BFF2; --btn:#E7EBEF; --btn-ink:#14181D; --pending:#F0B44E; --me:#20263A;
   --shadow:none;
@@ -354,6 +355,18 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .mbar .E,.meter .E,.mlegend .E{background:var(--E-ink);opacity:.55}
 .mbar .P,.meter .P,.mlegend .P{background:var(--P-ink);opacity:.55}
 .mbar .VL,.meter .VL,.mlegend .VL{background:var(--VL-ink);opacity:.55}
+
+/* ---------- Variado: horas en oficina y en remoto el mismo día ---------- */
+.chip.X,.cell.X,.day-row.X,.opt[aria-pressed="true"].X,.opt.X .e{background:var(--X-bg);color:var(--X-ink)}
+.opt[aria-pressed="true"].X{border-color:var(--X-ink)}
+.mbar .X,.meter .X,.mlegend .X{background:var(--X-ink);opacity:.55}
+.hrs{display:grid;gap:8px;margin-top:12px}
+.hrs[hidden]{display:none}
+.hr{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;border-radius:14px;font-weight:700}
+.hr.O{background:var(--O-bg);color:var(--O-ink)} .hr.R{background:var(--R-bg);color:var(--R-ink)}
+.hc{display:flex;align-items:center;gap:6px}
+.hc b{min-width:38px;text-align:center}
+.hc button{width:38px;height:38px;border-radius:11px;border:0;background:var(--surface);color:inherit;font-size:1.2rem;font-weight:700}
 .opt:disabled{opacity:.45}
 .lock-note{font-size:.83rem;color:var(--lock-ink);background:var(--lock-bg);border-radius:10px;padding:8px 10px;margin-top:10px}
 .field{margin-top:14px}
