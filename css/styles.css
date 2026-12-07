@@ -422,6 +422,12 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .adm-role{width:100%;margin-top:8px}
 .info-status{margin:16px 0 10px}
 .info-status .chip{font-size:.9rem;padding:5px 12px}
+.hbar{display:flex;gap:3px;height:12px;margin-bottom:10px}
+.hbar i{border-radius:4px} .hbar i:first-child{border-radius:99px 4px 4px 99px} .hbar i:last-child{border-radius:4px 99px 99px 4px} .hbar i:only-child{border-radius:99px}
+.hbar-txt{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:14px;font-size:.95rem}
+.hbar-txt span{display:inline-flex;align-items:center;gap:6px} .hbar-txt i{width:10px;height:10px;border-radius:3px}
+:is(.hbar,.hbar-txt) i{background:var(--lock-ink);opacity:.75}
+:is(.hbar,.hbar-txt) .O{background:var(--O-ink)} :is(.hbar,.hbar-txt) .R{background:var(--R-ink)} :is(.hbar,.hbar-txt) .V{background:var(--V-ink)} :is(.hbar,.hbar-txt) .I{background:var(--I-ink)} :is(.hbar,.hbar-txt) .E{background:var(--E-ink)} :is(.hbar,.hbar-txt) .VL{background:var(--VL-ink)}
 .info-note{font-size:1rem;font-style:italic;background:var(--surface-2);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
 .info-why{margin:12px 0 0;display:flex;align-items:center;gap:6px}
 .field .select{width:100%}

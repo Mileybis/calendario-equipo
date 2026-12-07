@@ -18,7 +18,7 @@ Manual rápido para usar la aplicación de control de días de **oficina**, **tr
 
 | Regla | Detalle |
 |---|---|
-| 🔒 **Martes presencial** | Siempre Oficina. Se puede marcar cualquier otra opción (Vacaciones, Incapacidad, Evento, Permiso, Voluntariado), pero no Remoto ni Variado. |
+| 🔒 **Martes presencial** | Siempre Oficina. Se puede marcar cualquier otra opción (Vacaciones, Incapacidad, Evento, Voluntariado), pero no Remoto ni Variado. |
 | 🏠 **Máximo 2 días remotos** por semana (16 horas) | Se pueden usar en días completos o repartidas en días variados. Los feriados no cuentan como remoto: en una semana con feriado siguen permitidos 2 días remotos. Ir más días a la oficina siempre está permitido. |
 | 👔 **Roles** | Cada persona elige su rol en **Mi perfil**. Gerente, Gerente Senior, Director y Socio pueden poner días remotos sin límite; Supervisor, Staff y Asistente, máximo 2. El martes es presencial para todos. |
 | 📅 **Desde esta semana en adelante** | No se pueden cambiar semanas pasadas. |
@@ -29,7 +29,7 @@ Manual rápido para usar la aplicación de control de días de **oficina**, **tr
 
 Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo día presencial**. A la derecha, tu **mes completo**.
 
-**Estados:** 🏠 Remoto · 🏢 Oficina · 🌓 Variado · 🌴 Vacaciones · 🩺 Incapacidad · 🎉 Evento · 🕒 Permiso · 🤝 Voluntariado · ＋ Sin definir
+**Estados:** 🏠 Remoto · 🏢 Oficina · 🌓 Variado · 🌴 Vacaciones · 🩺 Incapacidad · 🎉 Evento · 🤝 Voluntariado · ＋ Sin definir
 
 ---
 
@@ -41,11 +41,13 @@ Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo
 4. Repite para los demás días.
 5. Abajo: **⬆ Subir**. ✅ Tu equipo lo ve al instante.
 
-**Día variado:** si un día trabajas unas horas en la oficina y otras en remoto, elige **Variado** y usa **+** y **−** para repartir las 8 horas. Las horas se ven en **Mi calendario**; en **Equipo** solo aparece el color de Variado. Ese día cuenta como oficina en los resúmenes del equipo.
+**Día variado:** si un día trabajas unas horas en la oficina y otras en remoto, elige **Variado** y usa **+** y **−** para repartir las 8 horas. Las horas se ven en **Mi calendario**; en **Equipo** aparece el color de Variado y, al tocar el día, sus horas. Ese día cuenta como oficina en los resúmenes del equipo.
 
-**Evento y Voluntariado:** pon cuántas horas fueron con **+** y **−**. Si no fue el día completo, elige si el resto lo trabajas en **Oficina** o en **Remoto** (las horas remotas cuentan para las 16 de la semana).
+**Evento y Voluntariado:** pon cuántas horas fueron con **+** y **−**. Si no fue el día completo, elige si el resto lo trabajas en **Oficina** o en **Remoto** (las horas remotas cuentan para las 16 de la semana). Las horas de evento y voluntariado cuentan como **presenciales**.
 
-**Feriado:** son 8 horas que se restan de las 40 de la semana, así que una semana con un feriado es de 32 horas. El límite de 16 horas remotas no cambia.
+**Feriado, Vacaciones e Incapacidad:** cada día son 8 horas que se restan de las 40 de la semana (con un día así, la semana es de 32 horas). No cuentan como presencial ni como remoto. El límite de 16 horas remotas no cambia.
+
+**Permisos:** marca el día como corresponda (Remoto, Oficina…) y escribe *Permiso* en la nota.
 
 > ¿Ya tienes 2 remotos y quieres cambiar cuál? Primero pasa uno de ellos a **Oficina** y luego marca el nuevo día como **Remoto**.
 
@@ -55,8 +57,8 @@ Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo
 
 En la pestaña **Equipo**, con el selector **Semana | Mes**:
 
-- **Semana:** todas las personas y los 5 días. Tu fila aparece resaltada.
-- **Mes:** cada día muestra 🏢 oficina (incluye variado, evento y voluntariado), 🏠 remoto (incluye permiso) y 🌴 ausentes (vacaciones e incapacidad). **Toca un día** para ver la lista completa de ese día.
+- **Semana:** todas las personas y los 5 días. Tu fila aparece resaltada. **Toca el día de una persona** para ver una barra con sus horas y su nota.
+- **Mes:** cada día muestra 🏢 oficina (incluye variado, evento y voluntariado), 🏠 remoto y 🌴 ausentes (vacaciones e incapacidad). **Toca un día** para ver la lista completa de ese día.
 
 El panel **Detalles** muestra año fiscal, quincena(s), días laborables y feriados de la semana o del mes.
 
