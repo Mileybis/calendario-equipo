@@ -13,7 +13,7 @@ Aplicación web para planificar los días de **oficina** y **trabajo remoto** de
 | **Acceso** | Inicio de sesión con **Google**, o con usuario/correo + contraseña. Registro propio y recuperación de contraseña por correo. |
 | **Mi calendario** | Vista personal de la semana y del mes, resumen de días y próximo día presencial. |
 | **Equipo** | Vista **Semana** (personas × días) y vista **Mes** (resumen diario con detalle al tocar un día). |
-| **Edición** | Estados: 🏠 Remoto, 🏢 Oficina, 🌓 Variado (horas en oficina y en remoto el mismo día), 🌴 Vacaciones, 🩺 Incapacidad, 🎉 Evento, 🤝 Voluntariado, con nota opcional. Los cambios se preparan y se **suben** juntos. |
+| **Edición** | Estados: 🏠 Remoto y 🏢 Oficina (las 8 horas se pueden repartir entre los dos), 🌴 Vacaciones, 🩺 Incapacidad, 🎉 Evento, 🤝 Voluntariado, con nota opcional. Los cambios se preparan y se **suben** juntos. |
 | **Reglas** | Martes presencial obligatorio · máximo 2 días remotos por semana (16 horas) · solo se edita desde la semana actual en adelante. |
 | **Reporte** | Horas en oficina y en remoto por semana, mes o fechas, en PDF o Excel. Lo ven administradores y roles de Gerente en adelante. |
 | **Calendario corporativo** | Feriados de Panamá, quincenas y año fiscal (octubre–septiembre), de 2026 a 2030. |
