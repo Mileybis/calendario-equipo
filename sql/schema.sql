@@ -38,7 +38,8 @@ create table if not exists public.schedule (
   day         date not null,
   status      text not null constraint schedule_status_check
               check (status in ('R','O','X','V','I','E','P','VL')),  -- Remoto, Oficina, Variado, Vacaciones, Incapacidad, Evento, Permiso, Voluntariado
-  horas_remoto smallint,  -- solo en Variado (X): horas en remoto, de 1 a 7; el resto de las 8 es oficina
+  horas_remoto smallint,     -- Variado (X): horas en remoto, de 1 a 7. Evento y Voluntariado: horas restantes si son en remoto
+  horas_actividad smallint constraint schedule_actividad_check check (horas_actividad between 1 and 8),  -- Evento (E) y Voluntariado (VL); vacío = 8
   note        text not null default '' check (char_length(note) <= 80),
   updated_by  text references public.people(id) on delete set null,
   updated_at  timestamptz not null default now(),

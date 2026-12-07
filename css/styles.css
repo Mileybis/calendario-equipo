@@ -369,6 +369,12 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .hc button{width:38px;height:38px;border-radius:11px;border:0;background:var(--surface);color:inherit;font-size:1.2rem;font-weight:700}
 .opt:disabled{opacity:.45}
 
+.hr.E{background:var(--E-bg);color:var(--E-ink)} .hr.VL{background:var(--VL-bg);color:var(--VL-ink)}
+.resto{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem}
+.resto .seg{margin:0;flex:1;max-width:240px}
+.resto .seg button:disabled{opacity:.45}
+.chip.total{background:var(--btn);color:var(--btn-ink)}
+
 /* ---------- Reporte de horas ---------- */
 .icon-btn[hidden]{display:none}
 .seg.seg3{grid-template-columns:repeat(3,1fr);margin-bottom:14px}

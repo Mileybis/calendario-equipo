@@ -43,6 +43,10 @@ Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo
 
 **Día variado:** si un día trabajas unas horas en la oficina y otras en remoto, elige **Variado** y usa **+** y **−** para repartir las 8 horas. Las horas se ven en **Mi calendario**; en **Equipo** solo aparece el color de Variado. Ese día cuenta como oficina en los resúmenes del equipo.
 
+**Evento y Voluntariado:** pon cuántas horas fueron con **+** y **−**. Si no fue el día completo, elige si el resto lo trabajas en **Oficina** o en **Remoto** (las horas remotas cuentan para las 16 de la semana).
+
+**Feriado:** son 8 horas que se restan de las 40 de la semana, así que una semana con un feriado es de 32 horas. El límite de 16 horas remotas no cambia.
+
 > ¿Ya tienes 2 remotos y quieres cambiar cuál? Primero pasa uno de ellos a **Oficina** y luego marca el nuevo día como **Remoto**.
 
 ---
