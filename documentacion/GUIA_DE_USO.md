@@ -18,8 +18,8 @@ Manual rápido para usar la aplicación de control de días de **oficina**, **tr
 
 | Regla | Detalle |
 |---|---|
-| 🔒 **Martes presencial** | Siempre Oficina. Se puede marcar cualquier otra opción (Vacaciones, Incapacidad, Evento, Permiso, Voluntariado), pero no Remoto. |
-| 🏠 **Máximo 2 días remotos** por semana | Los feriados no cuentan como remoto: en una semana con feriado siguen permitidos 2 días remotos. Ir más días a la oficina siempre está permitido. |
+| 🔒 **Martes presencial** | Siempre Oficina. Se puede marcar cualquier otra opción (Vacaciones, Incapacidad, Evento, Permiso, Voluntariado), pero no Remoto ni Variado. |
+| 🏠 **Máximo 2 días remotos** por semana (16 horas) | Se pueden usar en días completos o repartidas en días variados. Los feriados no cuentan como remoto: en una semana con feriado siguen permitidos 2 días remotos. Ir más días a la oficina siempre está permitido. |
 | 👔 **Roles** | Cada persona elige su rol en **Mi perfil**. Gerente, Gerente Senior, Director y Socio pueden poner días remotos sin límite; Supervisor, Staff y Asistente, máximo 2. El martes es presencial para todos. |
 | 📅 **Desde esta semana en adelante** | No se pueden cambiar semanas pasadas. |
 
@@ -29,7 +29,7 @@ Manual rápido para usar la aplicación de control de días de **oficina**, **tr
 
 Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo día presencial**. A la derecha, tu **mes completo**.
 
-**Estados:** 🏠 Remoto · 🏢 Oficina · 🌴 Vacaciones · 🩺 Incapacidad · 🎉 Evento · 🕒 Permiso · 🤝 Voluntariado · ＋ Sin definir
+**Estados:** 🏠 Remoto · 🏢 Oficina · 🌓 Variado · 🌴 Vacaciones · 🩺 Incapacidad · 🎉 Evento · 🕒 Permiso · 🤝 Voluntariado · ＋ Sin definir
 
 ---
 
@@ -41,6 +41,8 @@ Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo
 4. Repite para los demás días.
 5. Abajo: **⬆ Subir**. ✅ Tu equipo lo ve al instante.
 
+**Día variado:** si un día trabajas unas horas en la oficina y otras en remoto, elige **Variado** y usa **+** y **−** para repartir las 8 horas. Las horas se ven en **Mi calendario**; en **Equipo** solo aparece el color de Variado. Ese día cuenta como oficina en los resúmenes del equipo.
+
 > ¿Ya tienes 2 remotos y quieres cambiar cuál? Primero pasa uno de ellos a **Oficina** y luego marca el nuevo día como **Remoto**.
 
 ---
@@ -50,7 +52,7 @@ Al entrar ves **tu semana**: cada día con su estado, un resumen y tu **próximo
 En la pestaña **Equipo**, con el selector **Semana | Mes**:
 
 - **Semana:** todas las personas y los 5 días. Tu fila aparece resaltada.
-- **Mes:** cada día muestra 🏢 oficina (incluye evento y voluntariado), 🏠 remoto (incluye permiso) y 🌴 ausentes (vacaciones e incapacidad). **Toca un día** para ver la lista completa de ese día.
+- **Mes:** cada día muestra 🏢 oficina (incluye variado, evento y voluntariado), 🏠 remoto (incluye permiso) y 🌴 ausentes (vacaciones e incapacidad). **Toca un día** para ver la lista completa de ese día.
 
 El panel **Detalles** muestra año fiscal, quincena(s), días laborables y feriados de la semana o del mes.
 

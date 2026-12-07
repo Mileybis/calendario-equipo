@@ -14,11 +14,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const ESPERA_MIN = 3;    // minutos sin cambios antes de enviar el resumen
 const APP_URL = 'https://mileybis.github.io/calendario-equipo/';
 const ESTADOS: Record<string, string> = {
-  R: 'Remoto', O: 'Oficina', V: 'Vacaciones', I: 'Incapacidad',
+  R: 'Remoto', O: 'Oficina', X: 'Variado', V: 'Vacaciones', I: 'Incapacidad',
   E: 'Evento', P: 'Permiso', VL: 'Voluntariado', N: 'Sin definir'
 };
 const COLORES: Record<string, string> = {
-  R: '#2E6A55', O: '#3A4A96', V: '#8A5A1E', I: '#9A3B4A', E: '#5E3E96', P: '#1F6573', VL: '#A2461E', N: '#687383'
+  R: '#2E6A55', O: '#3A4A96', X: '#8A3D6B', V: '#8A5A1E', I: '#9A3B4A', E: '#5E3E96', P: '#1F6573', VL: '#A2461E', N: '#687383'
 };
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
