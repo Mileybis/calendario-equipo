@@ -355,6 +355,16 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .mbar .E,.meter .E,.mlegend .E{background:var(--E-ink);opacity:.55}
 .mbar .P,.meter .P,.mlegend .P{background:var(--P-ink);opacity:.55}
 .mbar .VL,.meter .VL,.mlegend .VL{background:var(--VL-ink);opacity:.55}
+/* Evento o voluntariado de menos de un día: mitad de su color y mitad de oficina o remoto */
+.dos{--m2:color-mix(in srgb,var(--O-ink) 24%,var(--O-bg));--i2:var(--O-ink)}
+.dos.resto-R{--m2:color-mix(in srgb,var(--R-ink) 24%,var(--R-bg));--i2:var(--R-ink)}
+.dos.E{--m1:color-mix(in srgb,var(--E-ink) 24%,var(--E-bg))} .dos.VL{--m1:color-mix(in srgb,var(--VL-ink) 24%,var(--VL-bg))}
+.cell.dos,.day-row.dos{background:linear-gradient(90deg,var(--m1) 50%,var(--m2) 50%);background-origin:border-box}
+.cell.dos .t,.cell.dos .note,.day-row.dos{color:var(--ink)}
+.cell.dos .e{display:flex;gap:12px} .cell .e2{color:var(--i2);line-height:1}
+.mini .cell.dos .e{font-size:.9rem;gap:5px}
+.day-row.dos>span:last-child{white-space:nowrap}
+@media (max-width:370px){.team-week .cell .e2{display:none}}
 
 /* ---------- Variado: horas en oficina y en remoto el mismo día ---------- */
 .chip.X,.cell.X,.day-row.X,.opt[aria-pressed="true"].X,.opt.X .e{background:var(--X-bg);color:var(--X-ink)}
@@ -593,6 +603,7 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
   .team-week .cell{min-height:46px;padding:4px 2px;border-radius:10px}
   .team-week .cell .t,.team-week .cell .note,.team-week .cell .lock{display:none}
   .team-week .cell .e{font-size:1.2rem}
+  .team-week .cell.dos,.mini .cell.dos{padding-inline:0} .team-week .cell.dos .e,.mini .cell.dos .e{font-size:.88rem;gap:5px}
   .team-week td.hol-cell{padding:6px 2px}
   .team-week td.hol-cell span{display:none}
   .team-week td.hol-cell strong{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;font-size:.8rem}
