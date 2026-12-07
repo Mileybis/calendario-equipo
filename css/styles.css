@@ -368,6 +368,18 @@ dialog::backdrop{background:rgba(20,24,29,.45)}
 .hc b{min-width:38px;text-align:center}
 .hc button{width:38px;height:38px;border-radius:11px;border:0;background:var(--surface);color:inherit;font-size:1.2rem;font-weight:700}
 .opt:disabled{opacity:.45}
+
+/* ---------- Reporte de horas ---------- */
+.icon-btn[hidden]{display:none}
+.seg.seg3{grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+.rep-sem{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px;text-align:center}
+.rep-fechas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:-4px 0 16px}
+.rep-fechas .field{margin:0}
+.rep-fechas input{min-width:0}
+.rep-fechas .select{width:100%;height:42px}
+.opt small{display:block;font-weight:500;font-size:.8rem;opacity:.75}
+.rep-error{color:var(--I-ink);font-size:.88rem;font-weight:600;margin:10px 0 0}
+.rep-error:empty{display:none}
 .lock-note{font-size:.83rem;color:var(--lock-ink);background:var(--lock-bg);border-radius:10px;padding:8px 10px;margin-top:10px}
 .field{margin-top:14px}
 .field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}

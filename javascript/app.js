@@ -309,6 +309,8 @@ function renderControls(){
   sync.className = 'sync' + (vivo ? ' live' : '');
   sync.querySelector('span').textContent = state.mode === 'live' ? (vivo ? 'En vivo con tu equipo' : 'Reconectando…') : state.mode === 'local' ? 'Modo de prueba (sin conexión)' : 'Conectando…';
   document.getElementById('editBtn').hidden = state.editing;
+  // Reporte de horas (reporte.js): administradores y roles de Gerente en adelante
+  document.getElementById('reportBtn').hidden = state.editing || !(state.isAdmin || rolOf(personById(state.me)).sinLimite);
   document.body.classList.toggle('editing', state.editing);
   document.getElementById('tabTeam').setAttribute('aria-selected', state.view === 'team');
   document.getElementById('tabMine').setAttribute('aria-selected', state.view === 'mine');
