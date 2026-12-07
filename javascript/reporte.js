@@ -29,7 +29,7 @@ async function datosReporte(desde, hasta){
   const primero = {};
   if (state.mode === 'live' && sb){
     for (let i = 0; ; i += 1000){
-      const { data, error } = await sb.from('schedule').select('person_id,day,status,note,horas_remoto')
+      const { data, error } = await sb.from('schedule').select('person_id,day,status,note,horas_remoto,horas_actividad')
         .gte('day', ymd(desde)).lte('day', ymd(hasta)).order('day').order('person_id').range(i, i + 999);
       if (error) throw error;
       data.forEach(rowToDay);
@@ -47,19 +47,19 @@ async function datosReporte(desde, hasta){
   const personas = state.people.map(p => {
     const ini = primero[p.id] ? ymd(mondayOf(parseYmd(primero[p.id]))) : null;
     const celdas = dias.map(d => holidayOf(d) ? { s: 'F' } : ini && ymd(d) >= ini ? committedEntry(p.id, d) : { s: 'N' });
-    const t = { ofi: 0, rem: 0, aus: 0, sin: 0 };
-    celdas.forEach(e => { const [o, r] = horasDe(e); t.ofi += o; t.rem += r; if (AUSENCIAS.includes(e.s)) t.aus++; if (e.s === 'N') t.sin++; });
+    const t = { ofi: 0, rem: 0, act: 0, E: 0, VL: 0, aus: 0, sin: 0 };
+    celdas.forEach(e => { const [o, r, a] = horasDe(e); t.ofi += o; t.rem += r; t.act += a; if (a) t[e.s] += a; if (AUSENCIAS.includes(e.s)) t.aus++; if (e.s === 'N') t.sin++; });
     return { p, celdas, ...t };
   });
   const suma = k => personas.reduce((n, x) => n + x[k], 0);
-  return { desde, hasta, dias, personas, total: { ofi: suma('ofi'), rem: suma('rem'), aus: suma('aus'), sin: suma('sin') } };
+  return { desde, hasta, dias, personas, total: { ofi: suma('ofi'), rem: suma('rem'), act: suma('act'), E: suma('E'), VL: suma('VL'), aus: suma('aus'), sin: suma('sin') } };
 }
-const pctDe = (a, b) => a + b ? Math.round(a / (a + b) * 100) : 0;
+const pctDe = (a, t) => { const n = t.ofi + t.rem + t.act; return n ? Math.round(a / n * 100) : 0; };
 const fechaLarga = d => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 const mesCompleto = r => r.desde.getDate() === 1 && sameDay(r.hasta, new Date(r.desde.getFullYear(), r.desde.getMonth() + 1, 0));
 const periodoTxt = r => mesCompleto(r) ? `${cap(MESES[r.desde.getMonth()])} ${r.desde.getFullYear()}` : sameDay(r.desde, r.hasta) ? fechaLarga(r.desde) : `Del ${fechaLarga(r.desde)} al ${fechaLarga(r.hasta)}`;
 const archivoRep = (r, ext) => `Reporte_horas_${mesCompleto(r) ? `${MESES[r.desde.getMonth()]}_${r.desde.getFullYear()}` : `${ymd(r.desde)}_al_${ymd(r.hasta)}`}.${ext}`;
-const NOTA_REP = `Según lo marcado en el calendario; los días futuros son lo planificado. Evento y Voluntariado cuentan como oficina; Permiso, como remoto.`;
+const NOTA_REP = `Según lo marcado en el calendario; los días futuros son lo planificado. Permiso cuenta como remoto. Los feriados no suman horas. Personas en oficina incluye eventos y voluntariado.`;
 
 function bajar(blob, nombre){
   const a = document.createElement('a');
@@ -128,38 +128,44 @@ async function reportePDF(r){
 
   // Página 1: resumen del equipo
   let y = encabezado() + 8;
-  const t = r.total, gap = 5, kw = (A - gap * 3) / 4;
-  [['O', `${t.ofi} h`, 'En oficina', `${pctDe(t.ofi, t.rem)}% de las horas`], ['R', `${t.rem} h`, 'En remoto', `${t.ofi + t.rem ? 100 - pctDe(t.ofi, t.rem) : 0}% de las horas`],
-   ['V', t.aus, 'Días de ausencia', 'Vacaciones e incapacidad'], ['F', t.sin, 'Días sin definir', 'Todavía sin marcar']].forEach(([k, v, l, s], i) => {
+  const t = r.total, hayAct = t.act > 0, MORADO = ['#E9E0F7', '#54378A'], gap = 5;
+  const kpis =
+  [['O', `${t.ofi} h`, 'En oficina', `${pctDe(t.ofi, t)}% de las horas`], ['R', `${t.rem} h`, 'En remoto', `${pctDe(t.rem, t)}% de las horas`],
+   ...(hayAct ? [['E', `${t.act} h`, 'Evento y voluntariado', `${pctDe(t.act, t)}% de las horas`]] : []),
+   ['V', t.aus, 'Días de ausencia', 'Vacaciones e incapacidad'], ['F', t.sin, 'Días sin definir', 'Todavía sin marcar']];
+  const kw = (A - gap * (kpis.length - 1)) / kpis.length, kx = hayAct ? 4.5 : 6;
+  kpis.forEach(([k, v, l, s], i) => {
     const x = M + i * (kw + gap), [bg, fg] = COLOR_REP[k];
     caja(x, y, kw, 27, bg, 3);
-    txt(l, x + 6, y + 7.5, 10, fg, true); txt(v, x + 6, y + 17.5, 21, fg, true); txt(s, x + 6, y + 23, 8, fg);
+    txt(l, x + kx, y + 7.5, hayAct ? 9.5 : 10, fg, true); txt(v, x + kx, y + 17.5, 21, fg, true); txt(s, x + kx, y + 23, 8, fg);
   });
   y += 37;
   txt('Horas por persona', M, y, 13, '#1D2733', true);
-  const xB = M + 88, wB = 78, xs = [M + 186, M + 208, M + 230, W - M - 2];
+  const xB = M + (hayAct ? 76 : 88), wB = hayAct ? 66 : 78, xs = hayAct ? [M + 161, M + 182, M + 207, M + 229, W - M - 2] : [M + 186, M + 208, M + 230, W - M - 2];
   const cab = () => {
     y += 8;
     txt('Persona', M, y, 8.5, '#687383'); txt('Reparto', xB, y, 8.5, '#687383');
-    ['Oficina', 'Remoto', 'Ausencia', 'Sin definir'].forEach((c, i) => txt(c, xs[i], y, 8.5, '#687383', false, 'right'));
+    ['Oficina', 'Remoto', ...(hayAct ? ['Evento / Vol.'] : []), 'Ausencia', 'Sin definir'].forEach((c, i) => txt(c, xs[i], y, 8.5, '#687383', false, 'right'));
     y += 2.5; doc.setDrawColor('#E3E7EC'); doc.setLineWidth(.3); doc.line(M, y, W - M, y);
   };
   cab();
   const fila = 13;
-  r.personas.forEach(({ p, ofi, rem, aus, sin }) => {
+  r.personas.forEach(({ p, ofi, rem, act, aus, sin }) => {
     if (y + fila > H - 18){ y = hojaNueva('Horas por persona') + 2; cab(); }
     const c = y + fila / 2;
     cara(p, M, c - 4.5, 9);
-    txt(corta(p.name, 70, 10.5, true), M + 12.5, c - .2, 10.5, '#1D2733', true); txt(rolOf(p).label, M + 12.5, c + 3.8, 8, '#687383');
+    txt(corta(p.name, hayAct ? 60 : 70, 10.5, true), M + 12.5, c - .2, 10.5, '#1D2733', true); txt(rolOf(p).label, M + 12.5, c + 3.8, 8, '#687383');
     caja(xB, c - 2.5, wB, 5, '#ECEEF1', 2.5);
-    const tot = ofi + rem;
-    if (tot){
-      const wo = wB * ofi / tot;
-      if (rem) caja(xB, c - 2.5, wB, 5, '#5FA98C', 2.5);
-      if (ofi){ caja(xB, c - 2.5, wo, 5, '#5568C4', Math.min(2.5, wo / 2)); if (rem && wo > 5){ doc.setFillColor('#5568C4'); doc.rect(xB + wo - 2.5, c - 2.5, 2.5, 5, 'F'); } }
-    }
-    [[`${ofi} h`, COLOR_REP.O[1]], [`${rem} h`, COLOR_REP.R[1]], [aus ? plural(aus, 'día', 'días') : '–', COLOR_REP.V[1]], [sin ? plural(sin, 'día', 'días') : '–', '#687383']]
-      .forEach(([v, col], i) => txt(v, xs[i], c + 1.5, 10.5, col, i < 2, 'right'));
+    // Cada tramo se dibuja desde la izquierda, del más largo al más corto, y tapa al anterior
+    const tot = ofi + rem + act;
+    if (tot) [[tot, '#9A7BD0', act], [ofi + rem, '#5FA98C', rem], [ofi, '#5568C4', ofi]].forEach(([n, color, propio]) => {
+      if (!propio) return;
+      const w = wB * n / tot;
+      caja(xB, c - 2.5, w, 5, color, Math.min(2.5, w / 2));
+      if (n < tot && w > 5){ doc.setFillColor(color); doc.rect(xB + w - 2.5, c - 2.5, 2.5, 5, 'F'); }
+    });
+    [[`${ofi} h`, COLOR_REP.O[1]], [`${rem} h`, COLOR_REP.R[1]], ...(hayAct ? [[act ? `${act} h` : '–', MORADO[1]]] : []), [aus ? plural(aus, 'día', 'días') : '–', COLOR_REP.V[1]], [sin ? plural(sin, 'día', 'días') : '–', '#687383']]
+      .forEach(([v, col], i) => txt(v, xs[i], c + 1.5, 10.5, col, i < (hayAct ? 3 : 2), 'right'));
     y += fila;
     doc.setDrawColor('#E3E7EC'); doc.line(M, y, W - M, y);
   });
@@ -167,6 +173,7 @@ async function reportePDF(r){
   if (y < H - 16){
     caja(xB, y - 2.6, 3.2, 3.2, '#5568C4', .8); txt('Oficina', xB + 5, y, 8.5, '#687383');
     caja(xB + 22, y - 2.6, 3.2, 3.2, '#5FA98C', .8); txt('Remoto', xB + 27, y, 8.5, '#687383');
+    if (hayAct){ caja(xB + 44, y - 2.6, 3.2, 3.2, '#9A7BD0', .8); txt('Evento y voluntariado', xB + 49, y, 8.5, '#687383'); }
   }
 
   // Hojas siguientes: por cada mes, una tabla con todos los días y otra con las horas por semana
@@ -180,17 +187,18 @@ async function reportePDF(r){
     const u = m.sem[m.sem.length - 1];
     u?.lun === lun ? u.idx.push(i) : m.sem.push({ lun, idx: [i] });
   });
-  const colN = 48, colT = 16, finP = H - 15;
-  const horasEn = (celdas, idx) => idx.reduce((a, i) => { const [o, m] = horasDe(celdas[i]); return [a[0] + o, a[1] + m]; }, [0, 0]);
-  const suma2 = idx => r.personas.reduce((a, x) => { const h = horasEn(x.celdas, idx); return [a[0] + h[0], a[1] + h[1]]; }, [0, 0]);
+  const colN = 48, colT = hayAct ? 14 : 16, nT = hayAct ? 3 : 2, cols = [['Oficina', AZUL[1]], ['Remoto', VERDE[1]], ['Ev./Vol.', MORADO[1]]].slice(0, nT), finP = H - 15;
+  const horasEn = (celdas, idx) => idx.reduce((a, i) => { const h = horasDe(celdas[i]); return a.map((v, k) => v + h[k]); }, [0, 0, 0]);
+  const suma2 = idx => r.personas.reduce((a, x) => { const h = horasEn(x.celdas, idx); return a.map((v, k) => v + h[k]); }, [0, 0, 0]);
   meses.forEach(m => {
     const nomMes = `${cap(MESES[m.d.getMonth()])} ${m.d.getFullYear()}`;
     // --- Detalle por día ---
     const sep = 2, hf = 8, x0 = M + colN;
-    const cw = Math.min(40, (A - colN - colT * 2 - 4 - sep * (m.sem.length - 1)) / m.idx.length), largo = cw >= 30;
+    const cw = Math.min(40, (A - colN - colT * nT - 4 - sep * (m.sem.length - 1)) / m.idx.length), largo = cw >= 30;
     const xd = {};
     m.sem.forEach((w, a) => w.idx.forEach(i => { xd[i] = x0 + m.idx.indexOf(i) * cw + a * sep; }));
-    const finD = xd[m.idx[m.idx.length - 1]] + cw, xT = finD + 4, xF = xT + colT * 2;
+    const finD = xd[m.idx[m.idx.length - 1]] + cw, xT = finD + 4, xF = xT + colT * nT;
+    const totales = (v, yy, color) => cols.forEach(([, c], k) => txt(`${v[k]} h`, xT + colT * (k + 1) - 1, yy, 9, color || c, true, 'right'));
     const cabDias = () => {
       txt(nomMes, M, y + 9, 11, '#2A3DB5', true);
       m.idx.forEach(i => {
@@ -198,7 +206,7 @@ async function reportePDF(r){
         txt(largo ? DIAS_CORTO[d.getDay()] : 'DLMMJVS'[d.getDay()], xd[i] + cw / 2, y + 5, 7.5, '#98A2AE', false, 'center');
         txt(d.getDate(), xd[i] + cw / 2, y + 9.2, 9, '#1D2733', true, 'center');
       });
-      txt('Oficina', xT + colT - 1, y + 9, 8, '#687383', true, 'right'); txt('Remoto', xF - 1, y + 9, 8, '#687383', true, 'right');
+      cols.forEach(([t], k) => txt(t, xT + colT * (k + 1) - 1, y + 9, 8, '#687383', true, 'right'));
       y += 11.5; raya(M, y, xF, '#1D2733', .35);
     };
     y = hojaNueva('Detalle por día') + 3;
@@ -208,23 +216,28 @@ async function reportePDF(r){
       const c = y + hf / 2 + 1.1;
       txt(corta(p.name, colN - 4, 9), M, c, 9, '#1D2733');
       m.idx.forEach(i => {
-        const e = celdas[i], x = xd[i] + .25, w = cw - .5, yy = y + .9, h = hf - 1.8, med = x + w / 2, [o, rm] = horasDe(e);
+        const e = celdas[i], x = xd[i] + .25, w = cw - .5, yy = y + .9, h = hf - 1.8, med = x + w / 2, [o, rm, ac] = horasDe(e);
         const bloque = (xx, ww, [bg, fg], t) => { doc.setFillColor(bg); doc.rect(xx, yy, ww, h, 'F'); txt(t, xx + ww / 2, c, 7.5, fg, false, 'center'); };
         if (e.s === 'N') return txt('–', med, c, 8, '#98A2AE', false, 'center');
-        if (e.s === 'F') return bloque(x, w, ['#F0F2F4', '#98A2AE'], largo ? 'Feriado' : 'F');
+        if (e.s === 'F') return bloque(x, w, ['#F0F2F4', '#98A2AE'], largo ? `${HORAS_POR_DIA} h feriado` : 'F');
+        if (ac){
+          const nom = ESTADOS[e.s].label, sig = largo ? `${ac} h ${ac < HORAS_POR_DIA && e.s === 'VL' ? 'volunt.' : nom.toLowerCase()}` : ac;
+          if (ac === HORAS_POR_DIA) return bloque(x, w, MORADO, largo ? sig : e.s);
+          bloque(x, w / 2, MORADO, sig);
+          return bloque(med, w / 2, o ? AZUL : VERDE, largo ? `${o || rm} h ${o ? 'oficina' : 'remoto'}` : o || rm);
+        }
         if (e.s === 'X'){ bloque(x, w / 2, AZUL, largo ? `${o} h oficina` : o); return bloque(med, w / 2, VERDE, largo ? `${rm} h remoto` : rm); }
         const t = largo ? (['O', 'R'].includes(e.s) ? `${HORAS_POR_DIA} h ${ESTADOS[e.s].label.toLowerCase()}` : ESTADOS[e.s].label) : ['O', 'R'].includes(e.s) ? HORAS_POR_DIA : e.s;
         bloque(x, w, AUSENCIAS.includes(e.s) ? AMBAR : esOficina(e.s) ? AZUL : VERDE, t);
       });
-      const [to, tr] = horasEn(celdas, m.idx);
-      txt(`${to} h`, xT + colT - 1, c, 9, AZUL[1], true, 'right'); txt(`${tr} h`, xF - 1, c, 9, VERDE[1], true, 'right');
+      totales(horasEn(celdas, m.idx), c);
       y += hf; raya(M, y, xF);
     });
     // Cuántas personas van a la oficina cada día
     txt('Personas en oficina', M, y + 5.2, 8.5, '#687383', true);
     m.idx.forEach(i => { if (!holidayOf(r.dias[i])) txt(r.personas.filter(x => esOficina(x.celdas[i].s)).length, xd[i] + cw / 2, y + 5.2, 8.5, '#687383', true, 'center'); });
     const tm = suma2(m.idx);
-    txt(`${tm[0]} h`, xT + colT - 1, y + 5.2, 9, '#1D2733', true, 'right'); txt(`${tm[1]} h`, xF - 1, y + 5.2, 9, '#1D2733', true, 'right');
+    totales(tm, y + 5.2, '#1D2733');
     y += 8; raya(M, y, xF, '#1D2733', .35);
     // Leyenda
     y += 6;
@@ -233,7 +246,7 @@ async function reportePDF(r){
       colores.forEach((k, a) => { doc.setFillColor(k); doc.rect(lx + a * 4 / colores.length, y - 2.8, 4 / colores.length, 3.4, 'F'); });
       txt(t, lx + 5.5, y, 8, '#687383'); lx += 5.5 + doc.getTextWidth(t) + 6;
     };
-    ley([AZUL[0]], 'Horas en oficina'); ley([VERDE[0]], 'Horas en remoto'); ley([AZUL[0], VERDE[0]], 'Día variado'); ley([AMBAR[0]], 'Ausencia'); ley(['#F0F2F4'], 'Feriado');
+    ley([AZUL[0]], 'Oficina'); ley([VERDE[0]], 'Remoto'); ley([AZUL[0], VERDE[0]], 'Variado'); if (hayAct) ley([MORADO[0]], 'Evento o voluntariado'); ley([AMBAR[0]], 'Ausencia'); ley(['#F0F2F4'], 'Feriado');
     const usados = new Set(r.personas.flatMap(x => m.idx.map(i => x.celdas[i].s)));
     const siglas = largo ? [] : ['V', 'I', 'E', 'P', 'VL'].filter(k => usados.has(k)).map(k => `${k} = ${ESTADOS[k].label}`);
     if (siglas.length) txt(siglas.join('    '), xF, y, 8, '#687383', false, 'right');
@@ -241,21 +254,19 @@ async function reportePDF(r){
     // --- Horas por semana ---
     if (m.sem.length < 2) return;
     const hs = 7, ws = (A - colN) / (m.sem.length + 1);
+    const paso = Math.min(ws / nT - .3, 13), xSem = (x, k) => x + ws / 2 + paso * (k + 1 - nT / 2) - 1;
     const cabSem = () => {
       txt('Horas por semana', M, y + 5, 11, '#2A3DB5', true);
       [...m.sem.map(w => { const a = r.dias[w.idx[0]].getDate(), b = r.dias[w.idx[w.idx.length - 1]].getDate(); return a === b ? `${cap(MESES[m.d.getMonth()].slice(0, 3))} ${a}` : `${cap(MESES[m.d.getMonth()].slice(0, 3))} ${a} – ${b}`; }), 'Total'].forEach((t, a) => {
         const x = x0 + a * ws;
         txt(t, x + ws / 2, y + 4, 8.5, '#1D2733', true, 'center');
-        txt('Oficina', x + ws / 2 - 2, y + 8.5, 7.5, '#98A2AE', false, 'right'); txt('Remoto', x + ws / 2 + 2, y + 8.5, 7.5, '#98A2AE');
+        cols.forEach(([c], k) => txt(c, xSem(x, k), y + 8.5, hayAct ? 6.5 : 7.5, '#98A2AE', false, 'right'));
       });
       y += 10.5; raya(M, y, W - M, '#1D2733', .35);
     };
     const filaSem = (nombre, valores, fuerte) => {
       txt(corta(nombre, colN - 4, 9, fuerte), M, y + 4.8, 9, '#1D2733', fuerte);
-      valores.forEach(([o, rm], a) => {
-        const x = x0 + a * ws + ws / 2, b = fuerte || a === valores.length - 1;
-        txt(`${o} h`, x - 2, y + 4.8, 9, AZUL[1], b, 'right'); txt(`${rm} h`, x + 2, y + 4.8, 9, VERDE[1], b);
-      });
+      valores.forEach((v, a) => cols.forEach(([, c], k) => txt(`${v[k]} h`, xSem(x0 + a * ws, k), y + 4.8, hayAct ? 8.5 : 9, c, fuerte || a === valores.length - 1, 'right')));
       y += hs;
     };
     y += 9;
@@ -302,46 +313,47 @@ async function reporteExcel(r){
   const filas = [];
   r.personas.forEach(({ p, celdas }) => celdas.forEach((e, i) => {
     if (e.s === 'F') return;
-    const d = r.dias[i], [o, m] = horasDe(e);
-    filas.push([new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), cap(DIAS_LARGO[d.getDay()]), p.name, rolOf(p).label, ESTADOS[e.s].label, o, m, AUSENCIAS.includes(e.s) ? 1 : 0]);
+    const d = r.dias[i], [o, m, a] = horasDe(e);
+    filas.push([new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), cap(DIAS_LARGO[d.getDay()]), p.name, rolOf(p).label, ESTADOS[e.s].label, o, m, e.s === 'E' ? a : 0, e.s === 'VL' ? a : 0, AUSENCIAS.includes(e.s) ? 1 : 0]);
   }));
-  ['Fecha', 'Día', 'Persona', 'Rol', 'Estado', 'Horas oficina', 'Horas remoto', 'Ausencia'].forEach((c, i) => pon(reg.getCell(1, i + 1), c, { bold: true, color: '#FFFFFF', bg: '#2A3DB5', al: centro }));
+  ['Fecha', 'Día', 'Persona', 'Rol', 'Estado', 'Horas oficina', 'Horas remoto', 'Horas evento', 'Horas voluntariado', 'Ausencia'].forEach((c, i) => pon(reg.getCell(1, i + 1), c, { bold: true, color: '#FFFFFF', bg: '#2A3DB5', al: centro }));
   const codigoDe = Object.fromEntries(Object.entries(ESTADOS).map(([k, v]) => [v.label, k]));
   filas.forEach((f, j) => f.forEach((v, i) => {
     const [bg, fg] = i === 4 ? COLOR_REP[codigoDe[v]] : [];
     pon(reg.getCell(j + 2, i + 1), v, { borde: true, bg, color: fg, fmt: i === 0 ? 'dd/mm/yyyy' : undefined, al: { horizontal: [2, 3].includes(i) ? 'left' : 'center' } });
   }));
-  reg.autoFilter = { from: 'A1', to: { row: filas.length + 1, column: 8 } };
-  [13, 13, 26, 18, 16, 15, 15, 12].forEach((w, i) => { reg.getColumn(i + 1).width = w; });
+  reg.autoFilter = { from: 'A1', to: { row: filas.length + 1, column: 10 } };
+  [13, 13, 26, 18, 16, 15, 15, 15, 20, 12].forEach((w, i) => { reg.getColumn(i + 1).width = w; });
   reg.getRow(1).height = 24;
 
   // Resumen
-  titulo(ws, 'Reporte de horas', 7);
+  titulo(ws, 'Reporte de horas', 10);
   const fin = filas.length + 1, rango = c => `Registros!$${c}$2:$${c}$${fin}`;
   const f1 = 8, fN = f1 + r.personas.length - 1, fT = fN + 1, t = r.total;
-  [['O', 'Horas en oficina', `C${fT}`, t.ofi], ['R', 'Horas en remoto', `D${fT}`, t.rem], ['V', 'Días de ausencia', `F${fT}`, t.aus], ['F', 'Días sin definir', `G${fT}`, t.sin]].forEach(([k, l, ref, v], i) => {
-    const c = [1, 2, 4, 6][i], hasta = [1, 3, 5, 7][i], [bg, fg] = COLOR_REP[k];
+  [['O', 'Horas en oficina', `C${fT}`, t.ofi], ['R', 'Horas en remoto', `D${fT}`, t.rem], ['E', 'Evento y voluntariado', `E${fT}+F${fT}`, t.act], ['V', 'Días de ausencia', `I${fT}`, t.aus], ['F', 'Días sin definir', `J${fT}`, t.sin]].forEach(([k, l, ref, v], i) => {
+    const c = [1, 2, 4, 7, 9][i], hasta = [1, 3, 6, 8, 10][i], [bg, fg] = COLOR_REP[k];
     if (hasta > c){ ws.mergeCells(4, c, 4, hasta); ws.mergeCells(5, c, 5, hasta); }
     pon(ws.getCell(4, c), l, { bold: true, color: fg, bg, al: centro });
     pon(ws.getCell(5, c), { formula: ref, result: v }, { size: 22, bold: true, color: fg, bg, al: centro });
   });
   ws.getRow(4).height = 22; ws.getRow(5).height = 36;
-  ['Persona', 'Rol', 'Horas oficina', 'Horas remoto', '% remoto', 'Días de ausencia', 'Días sin definir'].forEach((c, i) => pon(ws.getCell(7, i + 1), c, { bold: true, color: '#FFFFFF', bg: '#2A3DB5', al: centro, borde: true }));
+  ['Persona', 'Rol', 'Horas oficina', 'Horas remoto', 'Horas evento', 'Horas voluntariado', 'Total horas', '% remoto', 'Días de ausencia', 'Días sin definir'].forEach((c, i) => pon(ws.getCell(7, i + 1), c, { bold: true, color: '#FFFFFF', bg: '#2A3DB5', al: centro, borde: true }));
   ws.getRow(7).height = 24;
-  r.personas.forEach(({ p, ofi, rem, aus, sin }, j) => {
+  const pctX = n => `IF(G${n}=0,0,D${n}/G${n})`, nTot = x => x.ofi + x.rem + x.act;
+  r.personas.forEach(({ p, ofi, rem, act, E, VL, aus, sin }, j) => {
     const n = f1 + j, si = (c, v) => ({ formula: `SUMIFS(${rango(c)},${rango('C')},$A${n})`, result: v });
-    [p.name, rolOf(p).label, si('F', ofi), si('G', rem), { formula: `IF(C${n}+D${n}=0,0,D${n}/(C${n}+D${n}))`, result: ofi + rem ? rem / (ofi + rem) : 0 }, si('H', aus),
+    [p.name, rolOf(p).label, si('F', ofi), si('G', rem), si('H', E), si('I', VL), { formula: `SUM(C${n}:F${n})`, result: ofi + rem + act }, { formula: pctX(n), result: ofi + rem + act ? rem / (ofi + rem + act) : 0 }, si('J', aus),
       { formula: `COUNTIFS(${rango('C')},$A${n},${rango('E')},"Sin definir")`, result: sin }]
-      .forEach((v, i) => pon(ws.getCell(n, i + 1), v, { borde: true, bold: i === 0, fmt: i === 4 ? '0%' : undefined, color: i === 2 ? COLOR_REP.O[1] : i === 3 ? COLOR_REP.R[1] : undefined, al: { vertical: 'middle', horizontal: i < 2 ? 'left' : 'center', indent: i < 2 ? 1 : 0 } }));
+      .forEach((v, i) => pon(ws.getCell(n, i + 1), v, { borde: true, bold: i === 0, fmt: i === 7 ? '0%' : undefined, color: i === 2 ? COLOR_REP.O[1] : i === 3 ? COLOR_REP.R[1] : undefined, al: { vertical: 'middle', horizontal: i < 2 ? 'left' : 'center', indent: i < 2 ? 1 : 0 } }));
     ws.getRow(n).height = 22;
   });
   const sum = (c, v) => ({ formula: `SUM(${c}${f1}:${c}${fN})`, result: v });
-  ['Equipo', '', sum('C', t.ofi), sum('D', t.rem), { formula: `IF(C${fT}+D${fT}=0,0,D${fT}/(C${fT}+D${fT}))`, result: t.ofi + t.rem ? t.rem / (t.ofi + t.rem) : 0 }, sum('F', t.aus), sum('G', t.sin)]
-    .forEach((v, i) => pon(ws.getCell(fT, i + 1), v, { borde: true, bold: true, bg: '#F2F4F6', fmt: i === 4 ? '0%' : undefined, al: { vertical: 'middle', horizontal: i < 2 ? 'left' : 'center', indent: i < 2 ? 1 : 0 } }));
+  ['Equipo', '', sum('C', t.ofi), sum('D', t.rem), sum('E', t.E), sum('F', t.VL), sum('G', nTot(t)), { formula: pctX(fT), result: nTot(t) ? t.rem / nTot(t) : 0 }, sum('I', t.aus), sum('J', t.sin)]
+    .forEach((v, i) => pon(ws.getCell(fT, i + 1), v, { borde: true, bold: true, bg: '#F2F4F6', fmt: i === 7 ? '0%' : undefined, al: { vertical: 'middle', horizontal: i < 2 ? 'left' : 'center', indent: i < 2 ? 1 : 0 } }));
   ws.getRow(fT).height = 24;
-  ws.mergeCells(fT + 2, 1, fT + 2, 7);
+  ws.mergeCells(fT + 2, 1, fT + 2, 10);
   pon(ws.getCell(fT + 2, 1), NOTA_REP, { size: 10, color: '#687383', al: { wrapText: true, vertical: 'top' } }); ws.getRow(fT + 2).height = 32;
-  [28, 18, 15, 15, 13, 18, 17].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  [28, 18, 15, 15, 15, 20, 14, 12, 18, 17].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   // Calendario: personas por días
   titulo(cal, 'Calendario', r.dias.length + 1);
@@ -349,14 +361,14 @@ async function reporteExcel(r){
   cal.getColumn(1).width = 28; cal.getRow(4).height = 34;
   r.dias.forEach((d, i) => {
     pon(cal.getCell(4, i + 2), `${DIAS_CORTO[d.getDay()]} ${d.getDate()}\n${MESES[d.getMonth()].slice(0, 3)}`, { bold: true, color: '#FFFFFF', bg: '#2A3DB5', al: centro, borde: true });
-    cal.getColumn(i + 2).width = 13;
+    cal.getColumn(i + 2).width = 15;
   });
   r.personas.forEach(({ p, celdas }, j) => {
     pon(cal.getCell(5 + j, 1), p.name, { bold: true, borde: true, al: { vertical: 'middle', indent: 1 } });
     cal.getRow(5 + j).height = 34;
     celdas.forEach((e, i) => {
-      const [bg, fg] = COLOR_REP[e.s], [o, m] = horasDe(e);
-      pon(cal.getCell(5 + j, i + 2), e.s === 'X' ? `${o} h oficina\n${m} h remoto` : e.s === 'N' ? '–' : ['O', 'R'].includes(e.s) ? `${ESTADOS[e.s].label}\n${HORAS_POR_DIA} h` : ESTADOS[e.s].label, { size: 10, color: fg, bg, al: centro, borde: true });
+      const [bg, fg] = COLOR_REP[e.s], [o, m, a] = horasDe(e);
+      pon(cal.getCell(5 + j, i + 2), e.s === 'X' ? `${o} h oficina\n${m} h remoto` : e.s === 'N' ? '–' : a && a < HORAS_POR_DIA ? `${a} h ${ESTADOS[e.s].label.toLowerCase()}\n${o || m} h ${o ? 'oficina' : 'remoto'}` : a || ['O', 'R', 'F'].includes(e.s) ? `${ESTADOS[e.s].label}\n${HORAS_POR_DIA} h` : ESTADOS[e.s].label, { size: 10, color: fg, bg, al: centro, borde: true });
     });
   });
   return new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

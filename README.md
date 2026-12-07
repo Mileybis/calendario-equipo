@@ -67,7 +67,8 @@ calendario-equipo/
 │       ├── 009_correo_resumen.sql
 │       ├── 010_recordatorio_viernes.sql
 │       ├── 011_correo_cada_minuto.sql
-│       └── 012_horas_por_dia.sql
+│       ├── 012_horas_por_dia.sql
+│       └── 013_horas_evento_voluntariado.sql
 ├── funciones/                 # Funciones del servidor (Supabase Edge Functions)
 │   ├── notificar/index.ts     # Envía el correo de resumen de actualizaciones
 │   └── recordatorio/index.ts  # Recordatorio de los viernes (días sin definir)
