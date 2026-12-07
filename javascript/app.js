@@ -16,6 +16,8 @@ const ESTADOS = {
   F: { icon: '', label: 'Feriado' }
 };
 const EDITABLES = ['R', 'O', 'X', 'V', 'I', 'E', 'P', 'VL'];
+// Permiso (P) ya no se ofrece: se marca el día normal y se escribe en la nota. Los guardados se siguen viendo.
+const OPCIONES = EDITABLES.filter(k => k !== 'P');
 // Días en que la persona no trabaja
 const AUSENCIAS = ['V', 'I'];
 // Días que en los resúmenes cuentan como oficina (se trabaja fuera de casa)
@@ -177,7 +179,15 @@ const horasDe = e => e.s === 'X' ? [HORAS_POR_DIA - e.h, e.h, 0]
   : CON_HORAS.includes(e.s) ? (e.resto === 'R' ? [0, HORAS_POR_DIA - e.a, e.a] : [HORAS_POR_DIA - e.a, 0, e.a])
   : e.s === 'O' ? [HORAS_POR_DIA, 0, 0]
   : e.s === 'R' || COMO_REMOTO.includes(e.s) ? [0, HORAS_POR_DIA, 0] : [0, 0, 0];
-const horasTxt = e => { const [o, r, a] = horasDe(e); return [a ? `${a} h ${ESTADOS[e.s].label.toLowerCase()}` : '', o ? `${o} h oficina` : '', r ? `${r} h remoto` : ''].filter(Boolean).join(' · '); };
+const horasTxt = e => { const [o, r, a] = horasDe(e); return [AUSENCIAS.includes(e.s) ? `${HORAS_POR_DIA} h ${ESTADOS[e.s].label.toLowerCase()}` : '', a ? `${a} h ${ESTADOS[e.s].label.toLowerCase()}` : '', o ? `${o} h oficina` : '', r ? `${r} h remoto` : ''].filter(Boolean).join(' · '); };
+// Barra con el reparto de las horas del día (detalle de un día del equipo)
+function barraHoras(e){
+  const [o, r, a] = horasDe(e);
+  const partes = [[e.s, a], ['O', o], ['R', r], [e.s, AUSENCIAS.includes(e.s) || e.s === 'F' ? HORAS_POR_DIA : 0]].filter(([, h]) => h);
+  if (!partes.length) return '';
+  return `<div class="hbar" aria-hidden="true">${partes.map(([k, h]) => `<i class="${k}" style="flex:${h}"></i>`).join('')}</div>
+    <div class="hbar-txt">${partes.map(([k, h]) => `<span><i class="${k}"></i><b>${h} h</b> ${k === 'F' ? 'feriado' : ESTADOS[k].label.toLowerCase()}</span>`).join('')}</div>`;
+}
 // Horas que gastan el límite remoto de la semana
 const horasLimite = e => e.s === 'R' ? HORAS_POR_DIA : e.s === 'X' || CON_HORAS.includes(e.s) ? horasDe(e)[1] : 0;
 // Horas como se guardan en la base
@@ -473,10 +483,9 @@ function renderMine(){
   if (!p){ document.getElementById('view').innerHTML = '<div class="panel"><p class="hint">Cargando…</p></div>'; return; }
   const fw = focusWeek(), t = hoyReal();
   const tally = emptyCounts();
-  let hOfi = 0, hRem = 0;
-  const hAct = Object.fromEntries(CON_HORAS.map(k => [k, 0]));
+  let hPre = 0, hRem = 0;   // evento y voluntariado cuentan como presencial
   const rows = fw.days.map(d => {
-    const e = entry(p.id, d), [o, r, a] = horasDe(e); tally[e.s]++; hOfi += o; hRem += r; if (a) hAct[e.s] += a;
+    const e = entry(p.id, d), [o, r, a] = horasDe(e); tally[e.s]++; hPre += o + a; hRem += r;
     if (e.s === 'F') return `<li><div class="day-row F"><span><span class="d">${DIAS_CORTO[d.getDay()]} ${d.getDate()}</span><small>${HORAS_POR_DIA} h feriado · ${esc(e.note)}</small></span><span>Feriado</span></div></li>`;
     const ce = canEdit(p.id, d);
     const locked = isLockedDay(d) && e.s === 'O';
@@ -493,12 +502,12 @@ function renderMine(){
     if (isWorkday(d) && ['O', 'X'].includes(entry(p.id, d).s)){ nextTxt = `${DIAS_LARGO[d.getDay()]} ${d.getDate()}${d.getMonth() !== t.getMonth() ? ' de ' + MESES[d.getMonth()] : ''}`; break; }
   }
   const todayE = isWorkday(t) ? entry(p.id, t) : null;
-  const chips = `<span class="chip O">${ESTADOS.O.icon} Oficina: ${hOfi} h</span><span class="chip R">${ESTADOS.R.icon} Remoto: ${hRem} h</span>`
-    + CON_HORAS.filter(k => hAct[k]).map(k => `<span class="chip ${k}">${ESTADOS[k].icon} ${ESTADOS[k].label}: ${hAct[k]} h</span>`).join('')
-    + [...AUSENCIAS, 'N'].filter(k => tally[k]).map(k => `<span class="chip ${k}">${ESTADOS[k].icon} ${ESTADOS[k].label}: ${plural(tally[k], 'día', 'días')}</span>`).join('')
+  const chips = `<span class="chip O">${ESTADOS.O.icon} Presencial: ${hPre} h</span><span class="chip R">${ESTADOS.R.icon} Remoto: ${hRem} h</span>`
+    + AUSENCIAS.filter(k => tally[k]).map(k => `<span class="chip ${k}">${ESTADOS[k].icon} ${ESTADOS[k].label}: ${tally[k] * HORAS_POR_DIA} h</span>`).join('')
     + (tally.F ? `<span class="chip F">Feriado: ${tally.F * HORAS_POR_DIA} h</span>` : '')
-    // El feriado no se trabaja: no suma al total (una semana con un feriado es de 32 h)
-    + `<span class="chip total">Total: ${hOfi + hRem + hAct.E + hAct.VL} h</span>`;
+    + (tally.N ? `<span class="chip N">${ESTADOS.N.icon} Sin definir: ${plural(tally.N, 'día', 'días')}</span>` : '')
+    // Feriados, vacaciones e incapacidad se restan de las 40 h: no son presencial ni remoto ni suman al total
+    + `<span class="chip total">Total: ${hPre + hRem} h</span>`;
   const weeks = weeksOfMonth(state.year, state.month);
 
   document.getElementById('view').innerHTML = `
@@ -724,7 +733,7 @@ function openEditor(pid, dateStr){
     <div class="modal-body">
       <div class="prof-head">${avatar(p)}<div><h3>${esc(p.name)}</h3><p class="hint" style="margin:0">${cap(DIAS_LARGO[d.getDay()])} ${d.getDate()} de ${MESES[d.getMonth()]}</p></div></div>
       <div class="opts" role="group" aria-label="Estado del día" style="margin-top:14px">
-        ${EDITABLES.map(k => `<button type="button" class="opt ${k}" data-s="${k}" aria-pressed="${editing.s === k}" ${off[k] ? 'disabled' : ''}><span class="e">${ESTADOS[k].icon}</span>${ESTADOS[k].label}</button>`).join('')}
+        ${OPCIONES.map(k => `<button type="button" class="opt ${k}" data-s="${k}" aria-pressed="${editing.s === k}" ${off[k] ? 'disabled' : ''}><span class="e">${ESTADOS[k].icon}</span>${ESTADOS[k].label}</button>`).join('')}
       </div>
       <div class="hrs" id="hrs" role="group" aria-label="Horas del día" hidden>
         ${[['O', 'building', 'Oficina'], ['R', 'home', 'Remoto']].map(([k, i, t]) => `<div class="hr ${k}"><span>${ic(i)} ${t}</span><span class="hc"><button type="button" data-h="${k === 'R' ? -1 : 1}" aria-label="Menos horas en ${t.toLowerCase()}">−</button><b id="h${k}" aria-live="polite"></b><button type="button" data-h="${k === 'R' ? 1 : -1}" aria-label="Más horas en ${t.toLowerCase()}">+</button></span></div>`).join('')}
@@ -792,7 +801,8 @@ function openDayInfo(pid, dateStr, why){
   document.getElementById('dayEditorBody').innerHTML = `
     <div class="modal-body">
       <div class="prof-head">${avatar(p)}<div><h3>${esc(p?.name || '')}</h3><p class="hint" style="margin:0">${cap(DIAS_LARGO[d.getDay()])} ${d.getDate()} de ${MESES[d.getMonth()]}</p></div></div>
-      <div class="info-status">${e.s === 'N' ? '<span class="chip sm N">Sin definir</span>' : statusPill(e)}${pid === state.me && horasTxt(e) ? ` <span class="hint">${horasTxt(e)}</span>` : ''}</div>
+      <div class="info-status">${e.s === 'N' ? '<span class="chip sm N">Sin definir</span>' : statusPill(e)}</div>
+      ${barraHoras(e)}
       <div class="info-note">${e.note ? `"${esc(e.note)}"` : '<span class="hint">Sin nota</span>'}</div>
       <p class="hint info-why">${ic('lock', 'sm')} ${esc(why || 'Solo lectura')}</p>
     </div>

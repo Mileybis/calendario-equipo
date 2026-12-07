@@ -14,7 +14,7 @@ const DIA_OBLIGATORIO = 2;               // 1=lunes, 2=martes ... 5=viernes
 const MENSAJE_BLOQUEO = 'Los martes son presenciales obligatorios';
 const REMOTO_POR_SEMANA = 2;             // máximo de días remotos por semana
 const HORAS_POR_DIA = 8;                 // horas de un día completo (2 días remotos = 16 horas)
-const NOTAS_RAPIDAS = ['Trámite personal', 'Capacitación', 'Medio día', 'Reunión con cliente', 'Cita'];
+const NOTAS_RAPIDAS = ['Permiso', 'Trámite personal', 'Capacitación', 'Medio día', 'Reunión con cliente', 'Cita'];
 
 // Roles, de mayor a menor. sinLimite: puede poner remotos sin tope semanal
 // (el martes presencial aplica igual a todos). Cada persona elige su rol en su perfil.
